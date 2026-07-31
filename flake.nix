@@ -29,5 +29,6 @@
     import-tree.url = "github:denful/import-tree";
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    preservation.url = "github:nix-community/preservation";
   };
 }
