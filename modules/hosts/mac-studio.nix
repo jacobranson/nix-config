@@ -6,6 +6,7 @@
       <features/ghostty>
       <features/vscode>
       <features/godot>
+      <features/passwordless-rebuild>
     ];
   };
 }
