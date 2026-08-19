@@ -6,7 +6,6 @@
       <features/ghostty>
       <features/vscode>
       <features/godot>
-      <features/docker>
     ];
   };
 }
