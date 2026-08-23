@@ -12,9 +12,16 @@
   # In the user profile this shadows /usr/bin/ssh on PATH, so `ssh` and
   # `ssh-keygen` are the FIDO-capable builds with no SecurityKeyProvider
   # configuration to maintain.
+  #
+  # The Kerberos variant, rather than plain `openssh`, only because Apple's
+  # build recognises GSSAPI options and the default nixpkgs build does not.
+  # Colima writes `GSSAPIAuthentication no` into the ssh_config it generates,
+  # and without Kerberos support every ssh invocation prints an "Unsupported
+  # option" warning for it. `withKerberos` is the only override, so FIDO
+  # support is unaffected.
   features.openssh = {
     homeManager = { pkgs, ... }: {
-      home.packages = [ pkgs.openssh ];
+      home.packages = [ pkgs.opensshWithKerberos ];
     };
   };
 }
