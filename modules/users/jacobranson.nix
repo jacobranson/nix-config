@@ -12,6 +12,7 @@
       <features/starship>
       <features/helix>
       <features/git>
+      <features/github>
       <features/docker>
       <features/openssh>
       <features/cloudron>
