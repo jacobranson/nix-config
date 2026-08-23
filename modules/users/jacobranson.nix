@@ -13,6 +13,7 @@
       <features/helix>
       <features/git>
       <features/docker>
+      <features/openssh>
       <features/cloudron>
     ];
   };
