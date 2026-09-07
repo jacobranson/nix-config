@@ -6,6 +6,7 @@
       <features/ghostty>
       <features/vscode>
       <features/godot>
+      <features/balena-etcher>
       <features/passwordless-rebuild>
     ];
   };
