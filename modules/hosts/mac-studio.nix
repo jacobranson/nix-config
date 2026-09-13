@@ -8,6 +8,7 @@
       <features/godot>
       <features/balena-etcher>
       <features/passwordless-rebuild>
+      <features/linux-builder>
     ];
   };
 }
