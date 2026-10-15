@@ -10,7 +10,6 @@
       <features/balena-etcher>
       <features/vorssaint>
       <features/openlogi>
-      <features/passwordless-rebuild>
       <features/linux-builder>
     ];
   };

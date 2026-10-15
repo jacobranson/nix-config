@@ -15,6 +15,7 @@
       <features/github>
       <features/docker>
       <features/openssh>
+      <features/passwordless-rebuild>
       <features/cloudron>
     ];
   };
