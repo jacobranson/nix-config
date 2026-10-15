@@ -1,0 +1,45 @@
+# Working in this repository
+
+A [Den](https://github.com/denful/den) flake that configures one Mac
+(`mac-studio`) through nix-darwin and home-manager. It lives at
+`/etc/nix-darwin`, which is the default flake directory for both
+`darwin-rebuild` and `nh` on macOS, so most commands need no path argument.
+
+## Before editing
+
+- **`flake.nix` is generated.** Declare an input in the module that needs it,
+  under `flake-file.inputs`, then run `nix run .#write-flake` to regenerate.
+  Never hand-edit `flake.nix` — the header says as much.
+- **Every `.nix` file under `modules/` is imported automatically** by
+  `import-tree`; there is no import list to update. Other file types are
+  ignored, which is why `modules/features/claude-code.md` can sit beside its
+  module. A new file must be `git add`ed before Nix can see it at all.
+- **A module only declares an aspect.** Nothing takes effect until a host or a
+  user `includes` it. See `docs/layout.md`.
+
+## Rebuilding
+
+```bash
+sudo darwin-rebuild switch --flake .   # passwordless; safe to run unattended
+nh darwin switch .                     # same, plus a package diff
+```
+
+Both activate without a password by design, so a change can be finished
+without stopping to ask for input. `docs/workflows.md` covers the scope of
+that grant, where activations are logged, and how to roll back.
+
+## Conventions
+
+- **Comments explain why, not what.** Most modules here open with a paragraph
+  on the reasoning or the trade-off being made; match that. A sentence of
+  history ("nix-homebrew pins the 7.0.4 tag, which cannot parse …") is worth
+  more than a restatement of the code.
+- **Scope deliberately.** `os` for what both platforms share, `darwin`/`nixos`
+  for platform specifics, `homeManager` for the user environment. Include a
+  feature from a user aspect when it grants that user something, and from a
+  host aspect when it describes the machine.
+- **Commits**: short imperative subject, a wrapped body explaining the
+  reasoning rather than the diff, trailers at the end. `git log` is the
+  reference.
+- **Leave mutable Claude Code state alone.** `docs/claude-code.md` lists what
+  belongs in this repo and what is machine state that must stay writable.

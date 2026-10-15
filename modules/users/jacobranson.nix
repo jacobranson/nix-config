@@ -16,6 +16,7 @@
       <features/docker>
       <features/openssh>
       <features/passwordless-rebuild>
+      <features/claude-code>
       <features/cloudron>
     ];
   };

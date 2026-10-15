@@ -50,3 +50,16 @@ nh darwin switch .#replace-me-with-your-hostname
 ```
 
 You'll no longer need to rely on that temporary Nix shell. Also, from now on, you can simply do `nh darwin switch` with no arguments, since `/etc/nix-darwin` is the default directory for a Nix flake on macOS.
+
+## Working in here
+
+- [`CLAUDE.md`](CLAUDE.md) — the short version: what not to hand-edit, how to
+  rebuild, and the conventions this repo follows. Written for Claude Code,
+  which loads it automatically, but it is the quickest orientation for a human
+  too.
+- [`docs/layout.md`](docs/layout.md) — how Den's aspects, classes and includes
+  fit together, and which file does what.
+- [`docs/workflows.md`](docs/workflows.md) — updating, rebuilding, rolling
+  back, adding a package or a feature, and building for Linux.
+- [`docs/claude-code.md`](docs/claude-code.md) — which Claude Code files this
+  repo owns, and which are machine state that must stay writable.
