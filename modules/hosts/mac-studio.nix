@@ -7,6 +7,7 @@
       <features/vscode>
       <features/godot>
       <features/balena-etcher>
+      <features/vorssaint>
       <features/passwordless-rebuild>
       <features/linux-builder>
     ];
