@@ -25,8 +25,17 @@ nh darwin switch .                     # same, plus a package diff
 ```
 
 Both activate without a password by design, so a change can be finished
-without stopping to ask for input. `docs/workflows.md` covers the scope of
-that grant, where activations are logged, and how to roll back.
+without stopping to ask for input. For anything unattended, detach it — a
+pending Ghostty or VS Code cask upgrade will quit the terminal you are running
+in and take activation down with it:
+
+```bash
+nohup sudo darwin-rebuild switch --flake . > /tmp/switch.log 2>&1 &
+tail -f /tmp/switch.log
+```
+
+`docs/workflows.md` covers that, the scope of the passwordless grant, where
+activations are logged, and how to roll back.
 
 ## Conventions
 

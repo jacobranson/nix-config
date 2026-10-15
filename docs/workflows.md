@@ -31,6 +31,41 @@ not have it, because `/etc/zshenv` skips re-sourcing when
 `__NIX_DARWIN_SET_ENVIRONMENT_DONE` is already set. Open a new terminal, or
 export it by hand for that session.
 
+## Detach it, especially when unattended
+
+Casks can quit the application you are sitting in. `ghostty.rb` carries
+`uninstall quit: "com.mitchellh.ghostty"` and `visual-studio-code.rb` carries
+`quit: "com.microsoft.VSCode"` plus a `launchctl` unload, and Homebrew runs
+those as part of the old version's uninstall phase during an upgrade. Activate
+from Ghostty with a Ghostty upgrade pending and brew asks Ghostty to quit
+mid-activation; the shell and `darwin-rebuild` die with it as children of the
+terminal. VS Code's integrated terminal has the same problem.
+
+So detach anything you are not watching:
+
+```bash
+nohup sudo darwin-rebuild switch --flake /etc/nix-darwin > /tmp/switch.log 2>&1 &
+tail -f /tmp/switch.log
+```
+
+This works because activation needs no password, so there is no prompt that
+needs a terminal. If the terminal dies, activation keeps going and the log
+survives. `tmux` is the nicer version of the same idea — its server is not a
+child of the terminal, so you can reattach from Terminal.app afterwards — but
+it is not installed here. Terminal.app itself is never brew-managed, so
+nothing in this config can quit it.
+
+Two things that are not a problem: CLI casks without a `quit` stanza
+(`claude-code` upgrades fine underneath a running session, because macOS keeps
+the old inode mapped for a running process), and a half-finished activation —
+it is idempotent, so re-running `switch` completes it.
+
+The hazard only exists when a cask upgrade is actually pending, which means
+immediately after `nix flake update` moves the `homebrew-cask` input. If the
+interruptions become tiresome, `homebrew.onActivation.upgrade = false` makes
+app upgrades a deliberate `brew upgrade` instead, at the cost of the currency
+that was the reason for using casks.
+
 ## Roll back
 
 ```bash
