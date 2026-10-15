@@ -5,6 +5,7 @@
       <features/fastfetch>
       <features/ghostty>
       <features/vscode>
+      <features/claude-code>
       <features/godot>
       <features/balena-etcher>
       <features/vorssaint>
