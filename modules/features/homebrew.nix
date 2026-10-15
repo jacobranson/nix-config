@@ -2,6 +2,13 @@
   flake-file.inputs = {
     nix-homebrew = {
       url = "github:zhaofengli/nix-homebrew";
+      inputs.brew-src.follows = "brew-src";
+    };
+    # nix-homebrew pins brew to an older tag than homebrew-core's formulae
+    # expect, so track a release that understands the current formula DSL.
+    brew-src = {
+      url = "github:Homebrew/brew/7.0.9";
+      flake = false;
     };
     homebrew-core = {
       url = "github:homebrew/homebrew-core";
