@@ -30,6 +30,17 @@
 
         # It is a virtual machine on a workstation that is also being used.
         maxJobs = 4;
+
+        # Room for several NixOS VM tests and installer ISOs at once. At the
+        # default 20 GiB it collects garbage mid-build, once less than 1 GiB
+        # is free, and deletes inputs other builds have just copied in
+        # ("path ... is not valid"). The image grows only as it fills, and is
+        # discarded at every start. Squashing an ISO or building a VM test's
+        # store image wants more than the default 3 GiB of memory.
+        config.virtualisation.darwin-builder = {
+          diskSize = 80 * 1024; # MiB
+          memorySize = 8 * 1024; # MiB
+        };
       };
     };
   };
