@@ -14,6 +14,7 @@
       <features/git>
       <features/github>
       <features/docker>
+      <features/forgejo-runner>
       <features/openssh>
       <features/passwordless-rebuild>
       <features/claude-code>
