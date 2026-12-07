@@ -20,6 +20,7 @@
       <features/claude-code>
       <features/cloudron>
       <features/wakeonlan>
+      <features/lg-tv>
     ];
   };
 }
