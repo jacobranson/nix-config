@@ -19,6 +19,7 @@
       <features/passwordless-rebuild>
       <features/claude-code>
       <features/cloudron>
+      <features/wakeonlan>
     ];
   };
 }
