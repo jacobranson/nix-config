@@ -160,6 +160,10 @@
               "--ctx-size" (toString contextLength)
               "--n-gpu-layers" "999"
               "--flash-attn" "on"
+              # Hermes's system prompt is 12–13k tokens, so the first message
+              # of a session is mostly prompt processing. Larger micro-batches
+              # than the default 512 keep the GPU busier while reading it.
+              "--ubatch-size" "2048"
               # The model's own chat template, which is what makes its tool
               # calls parse into OpenAI-style tool_calls for Hermes.
               "--jinja"
