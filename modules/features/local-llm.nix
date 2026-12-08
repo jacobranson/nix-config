@@ -54,13 +54,99 @@
     homeManager = { pkgs, config, ... }:
       let
         home = config.home.homeDirectory;
-        llama-cpp = inputs.llama-cpp.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        system = pkgs.stdenv.hostPlatform.system;
+        llama-cpp = inputs.llama-cpp.packages.${system}.default;
+
+        # Upstream's Nix build gives macOS only the `hermes-desktop` command,
+        # so nothing appears in Spotlight, Launchpad or the Dock. This is a
+        # copy of Electron's own bundle, renamed, with the Hermes frontend in
+        # Contents/Resources/app, where Electron loads an app from by
+        # default. A launcher .app that exec'd the command would leave the
+        # running window belonging to Electron.app, named and badged as such.
+        #
+        # It must be the Electron the frontend was built against: its native
+        # modules are compiled for that exact version, which is why it comes
+        # from Hermes's nixpkgs and not ours. The bundle is ad-hoc signed
+        # without a seal over its resources, so editing Info.plist leaves it
+        # launchable.
+        #
+        # LSEnvironment stands in for the command's wrapper, since an app
+        # started from Finder gets no shell environment. PATH matters too:
+        # Hermes's terminal tools run in it.
+        hermesApp =
+          let
+            electron = inputs.hermes-agent.inputs.nixpkgs.legacyPackages.${system}.electron;
+            frontend = config.programs.hermes-agent.desktop.package;
+            env = {
+              HERMES_DESKTOP_HERMES = "${config.programs.hermes-agent.package}/bin/hermes";
+              HERMES_HOME = config.services.hermes-agent.hermesHome;
+              HERMES_MANAGED = "home-manager";
+              ELECTRON_IS_DEV = "0";
+              PATH = builtins.concatStringsSep ":" [
+                "${home}/.nix-profile/bin"
+                "/etc/profiles/per-user/${config.home.username}/bin"
+                "/run/current-system/sw/bin"
+                "/nix/var/nix/profiles/default/bin"
+                "/opt/homebrew/bin"
+                "/usr/bin"
+                "/bin"
+                "/usr/sbin"
+                "/sbin"
+              ];
+            };
+            python = pkgs.python3.withPackages (ps: [ ps.pillow ]);
+          in
+          pkgs.runCommand "hermes-app-${frontend.version}" {
+            nativeBuildInputs = [ python ];
+            envJson = builtins.toJSON env;
+            passAsFile = [ "envJson" ];
+          } ''
+            # Everything but Frameworks is copied, because macOS takes an
+            # app's identity from the real path of its executable, and a
+            # symlinked one would resolve back to Electron.app. Frameworks
+            # (262 MB of Chromium) is only loaded from, so it stays a link
+            # into the store; copyApps follows it when it makes the copy in
+            # ~/Applications, which is the one Spotlight indexes.
+            src=${electron}/Applications/Electron.app/Contents
+            app=$out/Applications/Hermes.app
+            mkdir -p $app/Contents
+            cp -R $src/MacOS $src/Resources $src/Info.plist $src/PkgInfo $app/Contents/
+            ln -s $src/Frameworks $app/Contents/Frameworks
+            chmod -R u+w $app
+
+            res=$app/Contents/Resources
+            rm -f $res/default_app.asar $res/electron.icns
+            ln -s ${frontend}/share/hermes-desktop $res/app
+
+            python3 - "$app" "$envJsonPath" <<'EOF'
+            import json, plistlib, sys
+            from PIL import Image
+            app, env_path = sys.argv[1], sys.argv[2]
+            Image.open("${frontend}/share/icons/hicolor/1024x1024/apps/hermes.png") \
+                .save(f"{app}/Contents/Resources/hermes.icns")
+            path = f"{app}/Contents/Info.plist"
+            with open(path, "rb") as f:
+                info = plistlib.load(f)
+            # Hashes default_app.asar, which is gone.
+            info.pop("ElectronAsarIntegrity", None)
+            info.update({
+                "CFBundleName": "Hermes",
+                "CFBundleDisplayName": "Hermes",
+                "CFBundleIdentifier": "org.nix-community.hermes-desktop",
+                "CFBundleIconFile": "hermes.icns",
+                "CFBundleShortVersionString": "${frontend.version}",
+                "LSEnvironment": json.load(open(env_path)),
+            })
+            with open(path, "wb") as f:
+                plistlib.dump(info, f)
+            EOF
+          '';
       in
       {
         imports = [ inputs.hermes-agent.homeManagerModules.default ];
 
         # llama-cli, llama-bench and friends, for poking at the model by hand.
-        home.packages = [ llama-cpp ];
+        home.packages = [ llama-cpp hermesApp ];
 
         launchd.agents.llama-server = {
           enable = true;
@@ -90,8 +176,7 @@
         };
 
         # The desktop app shares ~/.hermes with the CLI, so it uses the same
-        # model settings below. On macOS the module installs only the
-        # `hermes-desktop` command, with no .app bundle.
+        # model settings below. hermesApp above is what makes it clickable.
         programs.hermes-agent = {
           enable = true;
           desktop.enable = true;
