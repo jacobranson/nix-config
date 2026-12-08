@@ -5,7 +5,7 @@
 
   inputs = {
     brew-src = {
-      url = "github:Homebrew/brew/7.0.9";
+      url = "github:Homebrew/brew/7.0.20";
       flake = false;
     };
     darwin = {

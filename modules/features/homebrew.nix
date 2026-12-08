@@ -7,7 +7,7 @@
     # nix-homebrew pins brew to an older tag than homebrew-core's formulae
     # expect, so track a release that understands the current formula DSL.
     brew-src = {
-      url = "github:Homebrew/brew/7.0.9";
+      url = "github:Homebrew/brew/7.0.20";
       flake = false;
     };
     homebrew-core = {
