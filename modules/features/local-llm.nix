@@ -89,7 +89,13 @@
           };
         };
 
-        programs.hermes-agent.enable = true;
+        # The desktop app shares ~/.hermes with the CLI, so it uses the same
+        # model settings below. On macOS the module installs only the
+        # `hermes-desktop` command, with no .app bundle.
+        programs.hermes-agent = {
+          enable = true;
+          desktop.enable = true;
+        };
 
         services.hermes-agent = {
           enable = true;
