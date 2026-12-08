@@ -104,6 +104,18 @@
           # rejects (it knows xhigh, high, low and off), so every session began
           # with a failed request and a retry. "high" is the template's default.
           settings.agent.reasoning_effort = "high";
+
+          # The update check compares this build to upstream main, so a pinned
+          # release always reports thousands of commits behind, and the update
+          # it suggests is a flake input bump anyway. Turn it back on if the
+          # input ever follows main again.
+          settings.updates.check = false;
+
+          # Unset, Hermes looks for the Browser Use CLI and warns at every start
+          # that it is missing. "off" chooses the built-in browser tools it was
+          # falling back to anyway; Browser Use would mean a mutable install
+          # through `hermes tools`, outside Nix.
+          settings.browser.backend = "off";
         };
       };
   };
