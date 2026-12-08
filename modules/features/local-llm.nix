@@ -200,6 +200,13 @@
           # with a failed request and a retry. "high" is the template's default.
           settings.agent.reasoning_effort = "high";
 
+          # Every enabled tool's schema rides in the system prompt, which a
+          # cold session must read in full before it can answer. These three
+          # cost about 2,300 of its ~12,000 tokens for little here:
+          # sub-agents queue on the same single GPU, replies are read rather
+          # than heard, and the terminal already runs scripts.
+          settings.agent.disabled_toolsets = [ "delegation" "tts" "code_execution" ];
+
           # The update check compares this build to upstream main, so a pinned
           # release always reports thousands of commits behind, and the update
           # it suggests is a flake input bump anyway. Turn it back on if the
