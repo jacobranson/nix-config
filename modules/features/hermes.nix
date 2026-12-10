@@ -30,6 +30,11 @@ in
       let
         home = config.home.homeDirectory;
         system = pkgs.stdenv.hostPlatform.system;
+        # The app bundle, the pnpm hash and the backend restart below are
+        # all macOS workarounds. On Linux, upstream's package is right as
+        # it is, and desktop.enable installs the app the Linux way, with a
+        # menu entry, so none of them apply there. The version fix does.
+        isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
         # Hermes's JavaScript dependencies are one fixed-output pnpm store
         # whose hash upstream records on Linux. Since its tooling moved to
@@ -42,10 +47,12 @@ in
         # swaps in the macOS hash while everything else is upstream's.
         # After bumping the input, a mismatch here means the lockfile moved:
         # take the "got:" hash from the error. Once upstream records the
-        # macOS hash itself, this override can go.
+        # macOS hash itself, this override can go. On Linux, upstream's
+        # recorded hash is the right one, so it is left alone there.
         pnpmDepsHashDarwin = "sha256-1vjeGjq9WRgVFvdCnkXhMfb5apuwP9tTDPlswMxtF+w=";
         hermesPackage = inputs.hermes-agent.packages.${system}.default.override (prev: {
           version = hermesVersion;
+        } // lib.optionalAttrs isDarwin {
           callPackage = fn: args:
             if toString fn == "${inputs.hermes-agent}/nix/lib.nix" then
               prev.callPackage fn (args // {
@@ -172,7 +179,7 @@ in
       {
         imports = [ inputs.hermes-agent.homeManagerModules.default ];
 
-        home.packages = [ hermesApp ];
+        home.packages = lib.optionals isDarwin [ hermesApp ];
 
         # The desktop app runs its Hermes backend as a launchd job of its
         # own (com.nousresearch.hermes.runtime.<hash>) that outlives the
@@ -183,11 +190,13 @@ in
         # fresh one. A chat mid-turn in the app is interrupted, which only
         # happens on an activation that changes Hermes. Settings count too:
         # the backend reads config.yaml once, so a new context length went
-        # unseen by the app until its backend restarted.
+        # unseen by the app until its backend restarted. These are launchd
+        # jobs, so this is macOS only; the entry stays, empty, elsewhere,
+        # because an option's presence may not depend on pkgs.
         home.activation.restartHermesRuntime = let
           runtimeKey = builtins.hashString "sha256"
             (builtins.toJSON [ "${hermesPackage}" config.services.hermes-agent.settings ]);
-        in lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        in lib.hm.dag.entryAfter [ "writeBoundary" ] (lib.optionalString isDarwin ''
           stamp="${config.xdg.stateHome}/hermes-runtime-package"
           if [[ "$(cat "$stamp" 2>/dev/null)" != "${runtimeKey}" ]]; then
             for label in $(/bin/launchctl list | /usr/bin/awk '$3 ~ /^com[.]nousresearch[.]hermes[.]runtime[.]/ { print $3 }'); do
@@ -198,7 +207,7 @@ in
               echo "${runtimeKey}" > "$stamp"
             fi
           fi
-        '';
+        '');
 
         # The desktop app shares ~/.hermes with the CLI, so it uses the same
         # settings. hermesApp above is what makes it clickable.
