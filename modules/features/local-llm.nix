@@ -23,10 +23,10 @@ in
   # left over. It is an MoE with about 3B parameters active per token, so it is
   # fast even though all 33 GB must be resident. The GPU's wired limit is
   # capped at 40 GiB, below macOS's default of roughly 75% of RAM. That leaves
-  # the model, a 64k context and its compute buffers enough room while keeping
-  # about 24 GiB for macOS, apps and the 8 GiB Linux builder. If loading ever
-  # fails for want of memory, raise the cap before shrinking the context:
-  # Hermes refuses anything under 64,000 tokens.
+  # the model, a 256k context and its compute buffers enough room while
+  # keeping about 24 GiB for macOS, apps and the 8 GiB Linux builder. If
+  # loading ever fails for want of memory, raise the cap before shrinking the
+  # context: Hermes refuses anything under 64,000 tokens.
   #
   # Hermes itself comes from Nous Research's flake through its Home Manager
   # module, which turns `settings` into ~/.hermes/config.yaml. That makes the
@@ -56,7 +56,13 @@ in
 
   features.local-llm = let
     port = 8080;
-    contextLength = 65536;
+    # 256k, shared by the server's four slots. Qwen4 is a hybrid model, so
+    # most layers keep a fixed-size state and the cache grows slowly:
+    # llama-fit-params put it at 6.5 GiB, 28 GiB on the GPU in all, against
+    # 1.8 and 23 for 64k. At 64k, Hermes compacted a long chat at its 75%
+    # mark, ~49k tokens, and spent minutes summarizing; now that waits for
+    # ~196k. The cache is allocated in full at startup, not as chats grow.
+    contextLength = 262144;
   in {
     homeManager = { pkgs, config, lib, ... }:
       let
@@ -215,16 +221,21 @@ in
         # version fix went unnoticed for exactly that reason. So when the
         # package changes, stop every such job and let the app start a
         # fresh one. A chat mid-turn in the app is interrupted, which only
-        # happens on an activation that changes Hermes.
-        home.activation.restartHermesRuntime = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        # happens on an activation that changes Hermes. Settings count too:
+        # the backend reads config.yaml once, so a new context length went
+        # unseen by the app until its backend restarted.
+        home.activation.restartHermesRuntime = let
+          runtimeKey = builtins.hashString "sha256"
+            (builtins.toJSON [ "${hermesPackage}" config.services.hermes-agent.settings ]);
+        in lib.hm.dag.entryAfter [ "writeBoundary" ] ''
           stamp="${config.xdg.stateHome}/hermes-runtime-package"
-          if [[ "$(cat "$stamp" 2>/dev/null)" != "${hermesPackage}" ]]; then
+          if [[ "$(cat "$stamp" 2>/dev/null)" != "${runtimeKey}" ]]; then
             for label in $(/bin/launchctl list | /usr/bin/awk '$3 ~ /^com[.]nousresearch[.]hermes[.]runtime[.]/ { print $3 }'); do
               run /bin/launchctl bootout "gui/$(/usr/bin/id -u)/$label" || true
             done
             if [[ -z "''${DRY_RUN:-}" ]]; then
               mkdir -p "$(dirname "$stamp")"
-              echo "${hermesPackage}" > "$stamp"
+              echo "${runtimeKey}" > "$stamp"
             fi
           fi
         '';
@@ -245,6 +256,11 @@ in
               # of a session is mostly prompt processing. Larger micro-batches
               # than the default 512 keep the GPU busier while reading it.
               "--ubatch-size" "2048"
+              # Saved state of chats not in a slot, so switching back to one
+              # skips re-reading it. This is llama.cpp's default, kept on
+              # purpose: a saved chat costs about 1.6 GiB per 64k tokens, so
+              # less would not hold even one long chat at this context size.
+              "--cache-ram" "8192"
               # The model's own chat template, which is what makes its tool
               # calls parse into OpenAI-style tool_calls for Hermes.
               "--jinja"
