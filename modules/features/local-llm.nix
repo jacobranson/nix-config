@@ -119,10 +119,9 @@
                 "/sbin"
               ];
             };
-            python = pkgs.python3.withPackages (ps: [ ps.pillow ]);
           in
           pkgs.runCommand "hermes-app-${frontend.version}" {
-            nativeBuildInputs = [ python ];
+            nativeBuildInputs = [ pkgs.python3 ];
             envJson = builtins.toJSON env;
             passAsFile = [ "envJson" ];
           } ''
@@ -141,14 +140,42 @@
 
             res=$app/Contents/Resources
             rm -f $res/default_app.asar $res/electron.icns
-            ln -s ${frontend}/share/hermes-desktop $res/app
+            # Upstream ships only a Linux icon, a full-bleed 1024 px PNG that
+            # looked wrong in the Dock even when scaled onto Apple's grid.
+            # hermes.icns is a community macOS icon from macosicons.com
+            # (?icon=9f6dFV9gXr, uploaded by lxshshkn; no licence stated),
+            # drawn on the grid with its own shadow and every size macOS uses.
+            cp ${./hermes.icns} $res/hermes.icns
+
+            # The app folder is real, its contents links into the frontend,
+            # so one file can be added to it. Electron counts any executable
+            # named Electron as unpackaged, and an unpackaged Hermes sets its
+            # own Dock icon while running: app/assets/icon-mac.png, falling
+            # back to the Linux icon when that is missing, as it is in this
+            # build. Supplying it keeps the running icon the same as the
+            # bundle's. Renaming the executable would also stop the swap,
+            # but would put Hermes in packaged mode, self-updating included.
+            mkdir -p $res/app/assets
+            for f in ${frontend}/share/hermes-desktop/*; do
+              ln -s "$f" "$res/app/$(basename "$f")"
+            done
 
             python3 - "$app" "$envJsonPath" <<'EOF'
             import json, plistlib, sys
-            from PIL import Image
             app, env_path = sys.argv[1], sys.argv[2]
-            Image.open("${frontend}/share/icons/hicolor/1024x1024/apps/hermes.png") \
-                .save(f"{app}/Contents/Resources/hermes.icns")
+            # The 1024 px PNG inside the .icns, its "ic10" entry.
+            with open(f"{app}/Contents/Resources/hermes.icns", "rb") as f:
+                icns = f.read()
+            i = 8
+            while i < len(icns):
+                kind, size = icns[i:i + 4], int.from_bytes(icns[i + 4:i + 8], "big")
+                if kind == b"ic10":
+                    with open(f"{app}/Contents/Resources/app/assets/icon-mac.png", "wb") as f:
+                        f.write(icns[i + 8:i + size])
+                    break
+                i += size
+            else:
+                sys.exit("hermes.icns has no 1024 px (ic10) image")
             path = f"{app}/Contents/Info.plist"
             with open(path, "rb") as f:
                 info = plistlib.load(f)
