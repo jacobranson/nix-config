@@ -1,4 +1,11 @@
-{ inputs, ... }: {
+{ inputs, ... }:
+let
+  # The Hermes release the flake pins. Its Nix build never receives a
+  # version, so Hermes reports 0.0.0 and refuses plugins that need a newer
+  # one ("needs Hermes >=0.21"); hermesPackage passes this along with it.
+  hermesVersion = "1.0.0";
+in
+{
   # A local model for Hermes Agent: Qwen4-35B-A3B served by llama.cpp.
   #
   # llama.cpp comes from its own flake, pinned to a release tag, because the
@@ -36,7 +43,7 @@
     # against nixos-unstable, and 26.05 is older than that lock expects.
     # Pinned to a release, because main moves daily. See hermesPackage below
     # for the one thing the release needs patching on macOS.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";
+    hermes-agent.url = "github:NousResearch/hermes-agent/v${hermesVersion}";
   };
 
   # The cap describes the machine, so the host includes it; the server and
@@ -71,6 +78,7 @@
         # macOS hash itself, this override can go.
         pnpmDepsHashDarwin = "sha256-1vjeGjq9WRgVFvdCnkXhMfb5apuwP9tTDPlswMxtF+w=";
         hermesPackage = inputs.hermes-agent.packages.${system}.default.override (prev: {
+          version = hermesVersion;
           callPackage = fn: args:
             if toString fn == "${inputs.hermes-agent}/nix/lib.nix" then
               prev.callPackage fn (args // {
