@@ -34,9 +34,9 @@
     };
     # Not following our nixpkgs: its Python environment is locked by uv2nix
     # against nixos-unstable, and 26.05 is older than that lock expects.
-    # Pinned to a release: main's lock carried a stale pnpm hash for the TUI
-    # (2026-12-08), which the docs' "may break at any point" warns about.
-    hermes-agent.url = "github:NousResearch/hermes-agent/v2026.9.24";
+    # Pinned to a release, because main moves daily. See hermesPackage below
+    # for the one thing the release needs patching on macOS.
+    hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";
   };
 
   # The cap describes the machine, so the host includes it; the server and
@@ -56,6 +56,31 @@
         home = config.home.homeDirectory;
         system = pkgs.stdenv.hostPlatform.system;
         llama-cpp = inputs.llama-cpp.packages.${system}.default;
+
+        # Hermes's JavaScript dependencies are one fixed-output pnpm store
+        # whose hash upstream records on Linux. Since its tooling moved to
+        # oxlint, oxfmt and tsrs (2026-12-04), which fetch a native binary
+        # per platform, the macOS store differs and every package that needs
+        # it (CLI, TUI, Desktop, Webapp) fails with a hash mismatch.
+        #
+        # hermes-agent.nix receives callPackage as an argument and builds
+        # that store through it, so overriding callPackage for lib.nix alone
+        # swaps in the macOS hash while everything else is upstream's.
+        # After bumping the input, a mismatch here means the lockfile moved:
+        # take the "got:" hash from the error. Once upstream records the
+        # macOS hash itself, this override can go.
+        pnpmDepsHashDarwin = "sha256-1vjeGjq9WRgVFvdCnkXhMfb5apuwP9tTDPlswMxtF+w=";
+        hermesPackage = inputs.hermes-agent.packages.${system}.default.override (prev: {
+          callPackage = fn: args:
+            if toString fn == "${inputs.hermes-agent}/nix/lib.nix" then
+              prev.callPackage fn (args // {
+                fetchPnpmDeps = a:
+                  inputs.hermes-agent.inputs.nixpkgs.legacyPackages.${system}.fetchPnpmDeps
+                    (a // { hash = pnpmDepsHashDarwin; });
+              })
+            else
+              prev.callPackage fn args;
+        });
 
         # Upstream's Nix build gives macOS only the `hermes-desktop` command,
         # so nothing appears in Spotlight, Launchpad or the Dock. This is a
@@ -188,6 +213,8 @@
 
         services.hermes-agent = {
           enable = true;
+          # programs.hermes-agent.package and the desktop app follow this.
+          package = hermesPackage;
           settings.model = {
             provider = "custom";
             base_url = "http://127.0.0.1:${toString port}/v1";
