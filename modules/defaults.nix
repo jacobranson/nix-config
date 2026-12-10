@@ -30,6 +30,13 @@
     packages = den.lib.nh.denPackages { fromFlake = true; } pkgs;
   };
 
+  # Hosts accept what their users hand them through `provides.to-hosts`.
+  # Den delivers that through a transition default until 2027-01-01 and
+  # only through this battery after (denful/den#694). Explicit, rather than
+  # `den.batteries.user-aspects`, so a user aspect still has to name the host
+  # as its target: a bare `os` key stays with the user.
+  den.schema.host.includes = [ den.batteries.mutual-provider ];
+
   # configs to apply to systems by default
   den.default = {
     # configs to apply to both darwin and nixos systems

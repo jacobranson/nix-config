@@ -27,13 +27,17 @@
   # strategy is never worse than the plain sudo it replaces.
   #
   # Scoped per user rather than per host, so include it from a user aspect —
-  # it grants a privilege to one named account.
+  # it grants a privilege to one named account. The grant itself is host
+  # configuration, so it reaches the host through `provides.to-hosts`, the
+  # explicit edge from a user to the hosts it lives on. A bare `os` key on a
+  # user-included aspect reaches the host only through Den's transition
+  # default, which ends 2027-01-01 (denful/den#694).
   features.passwordless-rebuild =
     { user, host, ... }:
     {
       name = "passwordless-rebuild(${user.userName}@${host.name})";
 
-      os =
+      provides.to-hosts.os =
         { config, lib, pkgs, ... }:
         let
           inherit (pkgs.stdenv.hostPlatform) isDarwin;
