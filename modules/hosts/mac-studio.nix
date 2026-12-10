@@ -10,7 +10,7 @@
       <features/vorssaint>
       <features/openlogi>
       <features/linux-builder>
-      <features/gpu-wired-limit>
+      <features/local-model>
     ];
   };
 }

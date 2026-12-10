@@ -21,7 +21,7 @@
       <features/cloudron>
       <features/wakeonlan>
       <features/lg-tv>
-      <features/local-llm>
+      <features/hermes>
     ];
   };
 }
