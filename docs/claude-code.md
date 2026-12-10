@@ -70,9 +70,12 @@ outright. If you want that history under version control, make the memory
 directory its own small git repository rather than routing it through Nix;
 that keeps writes working while still giving you diffs.
 
-## Not used here yet
+## Project skills
 
-A repo can also carry `.claude/agents/`, `.claude/commands/` and
-`.claude/skills/` for project-scoped subagents, slash commands and skills. All
-plain files, all ordinary version control. Worth reaching for when a workflow
-in here gets repetitive enough to name.
+`.claude/skills/nix-config/` is the workflow for changing a machine through
+this repo, from request to activation. It is a plain file under version
+control, read in place by Claude Code as a project skill and by Hermes, whose
+`skills.external_dirs` points at this directory (`modules/features/hermes.nix`).
+One copy, so the procedure cannot drift between the two agents.
+
+`.claude/agents/` and `.claude/commands/` are still unused.

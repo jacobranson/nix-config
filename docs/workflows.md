@@ -66,6 +66,22 @@ interruptions become tiresome, `homebrew.onActivation.upgrade = false` makes
 app upgrades a deliberate `brew upgrade` instead, at the cost of the currency
 that was the reason for using casks.
 
+## Bring a machine up to date: `rebuild`
+
+```bash
+rebuild           # fast-forward to origin/main and activate, if that is new
+rebuild --force   # activate even if it is already live
+```
+
+Changes are made on the Studio and pushed; every other machine only
+fast-forwards. `rebuild` refuses a checkout that is dirty or off `main`,
+activates in its own session so a quitting terminal cannot take it down, and
+waits for the result. A nightly job (`org.nixos.rebuild-nightly`, 03:00) runs
+the same command, so a machine that was off when a change landed catches up
+on its own; it does nothing when the machine is already current. Logs:
+`~/Library/Logs/rebuild.log` for the activation, `rebuild-nightly.log` for the
+job.
+
 ## Roll back
 
 ```bash

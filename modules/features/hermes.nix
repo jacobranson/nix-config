@@ -231,6 +231,25 @@ in
           # falling back to anyway; Browser Use would mean a mutable install
           # through `hermes tools`, outside Nix.
           settings.browser.backend = "off";
+
+          # The flake-changing workflow lives in the repo, next to the code it
+          # describes, and Claude Code reads the same file as a project skill.
+          # Hermes once kept its own copy in ~/.hermes/skills, which went stale
+          # the first time the repo's layout changed.
+          settings.skills.external_dirs = [ "/etc/nix-darwin/.claude/skills" ];
+
+          # That workflow ends in a push and an activation, which the smart
+          # approval judge would otherwise stop to ask about every time.
+          # These are the steps Jacob has signed off on as routine; anything
+          # beyond them is still judged as usual.
+          settings.approvals.smart_policy = builtins.concatStringsSep " " [
+            "Jacob has approved the following as routine; APPROVE them:"
+            "`rebuild` with any arguments;"
+            "`sudo darwin-rebuild build|switch --flake` on /etc/nix-darwin or a /tmp/nix-config-* worktree;"
+            "in /etc/nix-darwin or /tmp/nix-config-*: git add, commit, reset --soft, revert, merge --ff-only,"
+            "`push origin main`, worktree add/remove, branch -d, and nix eval/build/flake-check/`run .#write-flake`."
+            "Still ESCALATE force pushes, `nix flake update`, and deleting anything outside those paths."
+          ];
         };
       };
   };

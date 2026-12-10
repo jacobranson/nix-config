@@ -11,6 +11,7 @@
       <features/openlogi>
       <features/linux-builder>
       <features/local-model>
+      <features/rebuild>
     ];
   };
 }
