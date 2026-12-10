@@ -244,7 +244,7 @@ in
           # beyond them is still judged as usual.
           settings.approvals.smart_policy = builtins.concatStringsSep " " [
             "Jacob has approved the following as routine; APPROVE them:"
-            "`rebuild` with any arguments;"
+            "`just -g rebuild` with any arguments;"
             "`sudo darwin-rebuild build|switch --flake` on /etc/nix-darwin or a /tmp/nix-config-* worktree;"
             "in /etc/nix-darwin or /tmp/nix-config-*: git add, commit, reset --soft, revert, merge --ff-only,"
             "`push origin main`, worktree add/remove, branch -d, and nix eval/build/flake-check/`run .#write-flake`."

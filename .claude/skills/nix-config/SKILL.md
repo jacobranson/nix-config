@@ -31,7 +31,8 @@ Hosts are listed in `modules/hosts.nix`, and each one's includes are in
   ask here.
 
 Edits are always made in the Studio's checkout. Another machine's
-`/etc/nix-darwin` is only ever fast-forwarded by `rebuild`, never edited.
+`/etc/nix-darwin` is only ever fast-forwarded by `just -g rebuild`, never
+edited.
 
 ## Ask first, and only for these
 
@@ -102,13 +103,13 @@ Everything else goes ahead without asking.
    - `git push origin main`
    - `git worktree remove /tmp/nix-config-<slug>`
    - `git branch -d nix-config/<slug>`
-9. **Apply it.** Run `rebuild` on each machine the change is for. It
+9. **Apply it.** Run `just -g rebuild` on each machine the change is for. It
    fast-forwards that machine's checkout to `origin/main`, activates
    detached, and waits.
    - On the Studio, run it in your own terminal.
-   - On another Mac, use `terminal(command="rebuild", device="user")` through
+   - On another Mac, use `terminal(command="just -g rebuild", device="user")` through
      the desktop app.
-   - If that Mac isn't connected, don't wait for it. The nightly `rebuild` at
+   - If that Mac isn't connected, don't wait for it. The nightly rebuild at
      03:00 picks the change up. Say so in the report.
 10. **Confirm it landed.** The app is in `/Applications`, the command
     resolves in a fresh shell, or the service is loaded. Check on the machine
@@ -122,7 +123,7 @@ Everything else goes ahead without asking.
 - **Before step 8:** nothing has landed. Remove the worktree and branch, and
   report what failed with the relevant lines of output.
 - **Activation fails after pushing:** `git revert --no-edit HEAD`, push, and
-  `rebuild` again, so `main` never points at a broken configuration. Then
+  `just -g rebuild` again, so `main` never points at a broken configuration. Then
   report with the tail of `~/Library/Logs/rebuild.log`.
 
 ## When the change is to Hermes itself
@@ -130,5 +131,5 @@ Everything else goes ahead without asking.
 When the change touches Hermes' settings or its package, activation restarts
 Hermes' backend. If you are Hermes, that ends your own turn. So finish steps
 1–8 first, tell Jacob the change is pushed and being applied and that this
-reply may be cut off, and only then run `rebuild`. It runs in its own session,
+reply may be cut off, and only then run `just -g rebuild`. It runs in its own session,
 so it completes either way.

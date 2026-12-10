@@ -55,7 +55,7 @@ activations are logged, and how to roll back.
   `nixos` counterpart from nixpkgs whenever there is a Linux build, so any
   host can opt in, even when the request was for one Mac.
 - **Changing a machine end to end** — worktree, validation, one commit, push,
-  `rebuild` on the machine it is for — is `.claude/skills/nix-config/SKILL.md`.
+  `just -g rebuild` on the machine it is for — is `.claude/skills/nix-config/SKILL.md`.
   Hermes reads the same file.
 - **Leave mutable Claude Code state alone.** `docs/claude-code.md` lists what
   belongs in this repo and what is machine state that must stay writable.

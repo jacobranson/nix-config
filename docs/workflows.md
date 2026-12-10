@@ -66,12 +66,16 @@ interruptions become tiresome, `homebrew.onActivation.upgrade = false` makes
 app upgrades a deliberate `brew upgrade` instead, at the cost of the currency
 that was the reason for using casks.
 
-## Bring a machine up to date: `rebuild`
+## Bring a machine up to date: `just -g rebuild`
 
 ```bash
-rebuild           # fast-forward to origin/main and activate, if that is new
-rebuild --force   # activate even if it is already live
+just -g                   # list every machine chore
+just -g rebuild           # fast-forward to origin/main and activate, if new
+just -g rebuild --force   # activate even if it is already live
 ```
+
+The recipes live in a global justfile, `~/.config/just/justfile`, which
+features add to (`modules/features/just.nix`).
 
 Changes are made on the Studio and pushed; every other machine only
 fast-forwards. `rebuild` refuses a checkout that is dirty or off `main`,

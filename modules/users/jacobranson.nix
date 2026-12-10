@@ -22,6 +22,7 @@
       <features/wakeonlan>
       <features/lg-tv>
       <features/hermes>
+      <features/just>
     ];
   };
 }
