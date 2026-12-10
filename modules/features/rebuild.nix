@@ -49,7 +49,7 @@ let
       fi
 
       log="${home}/Library/Logs/rebuild.log"
-      status="$(mktemp -t rebuild-status)"
+      status="$(mktemp "''${TMPDIR:-/tmp}/rebuild-status.XXXXXX")"
       echo "rebuild: activating ''${head:0:7}; log: $log"
       # The inner script's $1 and $2 are its own arguments, expanded there.
       # shellcheck disable=SC2016
