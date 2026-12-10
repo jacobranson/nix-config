@@ -58,7 +58,7 @@ in
     port = 8080;
     contextLength = 65536;
   in {
-    homeManager = { pkgs, config, ... }:
+    homeManager = { pkgs, config, lib, ... }:
       let
         home = config.home.homeDirectory;
         system = pkgs.stdenv.hostPlatform.system;
@@ -207,6 +207,27 @@ in
 
         # llama-cli, llama-bench and friends, for poking at the model by hand.
         home.packages = [ llama-cpp hermesApp ];
+
+        # The desktop app runs its Hermes backend as a launchd job of its
+        # own (com.nousresearch.hermes.runtime.<hash>) that outlives the
+        # app, and a reopened app reconnects to it. After a rebuild that job
+        # kept serving the previous Hermes until something stopped it: the
+        # version fix went unnoticed for exactly that reason. So when the
+        # package changes, stop every such job and let the app start a
+        # fresh one. A chat mid-turn in the app is interrupted, which only
+        # happens on an activation that changes Hermes.
+        home.activation.restartHermesRuntime = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          stamp="${config.xdg.stateHome}/hermes-runtime-package"
+          if [[ "$(cat "$stamp" 2>/dev/null)" != "${hermesPackage}" ]]; then
+            for label in $(/bin/launchctl list | /usr/bin/awk '$3 ~ /^com[.]nousresearch[.]hermes[.]runtime[.]/ { print $3 }'); do
+              run /bin/launchctl bootout "gui/$(/usr/bin/id -u)/$label" || true
+            done
+            if [[ -z "''${DRY_RUN:-}" ]]; then
+              mkdir -p "$(dirname "$stamp")"
+              echo "${hermesPackage}" > "$stamp"
+            fi
+          fi
+        '';
 
         launchd.agents.llama-server = {
           enable = true;
