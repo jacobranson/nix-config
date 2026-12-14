@@ -7,6 +7,7 @@
       <features/vscode>
       <features/godot>
       <features/balena-etcher>
+      <features/fluxer>
       <features/vorssaint>
       <features/openlogi>
       <features/linux-builder>
