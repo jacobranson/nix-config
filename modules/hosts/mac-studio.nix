@@ -6,7 +6,7 @@
       <features/ghostty>
       <features/vscode>
       <features/godot>
-      <features/balena-etcher>
+      <features/etcher>
       <features/fluxer>
       <features/vorssaint>
       <features/openlogi>
