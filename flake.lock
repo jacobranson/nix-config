@@ -24,16 +24,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1792800221,
-        "narHash": "sha256-53jIZEWNh96irEXhsMZFoNhLJgGSU3nYl1i4wFQHAsU=",
+        "lastModified": 1797252468,
+        "narHash": "sha256-RpQgyPtFW4L4zZZYpK9+lYGLnEv7MmT4BhuyOrfdN6E=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "d31953cf55f9027a56e9be938daf5db8c5655663",
+        "rev": "c1aad647490cfae6c4228ca0e1f475ae34a90191",
         "type": "github"
       },
       "original": {
         "owner": "nix-darwin",
-        "ref": "nix-darwin-26.05",
+        "ref": "nix-darwin-26.11",
         "repo": "nix-darwin",
         "type": "github"
       }
@@ -180,16 +180,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796054176,
-        "narHash": "sha256-x/SIRUpSU0EhjeubHPUexVVUCHiPXn2sgLF+W106x8M=",
+        "lastModified": 1797052598,
+        "narHash": "sha256-zybrwawu3muLEEEariE7Jb8cQQV/UyjmL5q3OzTJVmU=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "8427ce843886296bcba163ed3c6ed4368a676362",
+        "rev": "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
-        "ref": "release-26.05",
+        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
@@ -316,16 +316,16 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797103477,
-        "narHash": "sha256-pMgPX6IUCr4wj3/zEF+FHWuCaaWc5JF7ga9/1axYXfc=",
+        "lastModified": 1797080969,
+        "narHash": "sha256-L0ftnmuVahkJmsciVZgEChUDmaefVvmLyFd9hgdQ90M=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "9338f65de96e9bbec48f5ca71bdffd197cc3becc",
+        "rev": "58e53358af19e473a0a55e705e06bcd553336db3",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
-        "ref": "nixpkgs-26.05-darwin",
+        "ref": "nixpkgs-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }

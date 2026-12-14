@@ -9,7 +9,7 @@
       flake = false;
     };
     darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     den.url = "github:denful/den/latest";
@@ -20,7 +20,7 @@
     };
     hermes-agent.url = "github:NousResearch/hermes-agent/v1.0.0";
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     homebrew-cask = {
@@ -40,7 +40,7 @@
       url = "github:zhaofengli/nix-homebrew";
       inputs.brew-src.follows = "brew-src";
     };
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     preservation.url = "github:nix-community/preservation";
   };
 }

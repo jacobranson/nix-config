@@ -2,9 +2,9 @@
 {
   # required dependencies and module imports for any den
   flake-file.inputs = {
-    nixpkgs.url      = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
-    darwin.url       = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
-    home-manager.url = "github:nix-community/home-manager/release-26.05";
+    nixpkgs.url      = "github:NixOS/nixpkgs/nixpkgs-26.11";
+    darwin.url       = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
     flake-parts.url  = "github:hercules-ci/flake-parts";
     flake-file.url   = "github:denful/flake-file";
     import-tree.url  = "github:denful/import-tree";

@@ -19,7 +19,7 @@ in
   # environmentFiles entry outside this repository, never in `settings`.
   flake-file.inputs = {
     # Not following our nixpkgs: its Python environment is locked by uv2nix
-    # against nixos-unstable, and 26.05 is older than that lock expects.
+    # against nixos-unstable, and a stable release is older than that lock expects.
     # Pinned to a release, because main moves daily. See hermesPackage below
     # for the one thing the release needs patching on macOS.
     hermes-agent.url = "github:NousResearch/hermes-agent/v${hermesVersion}";

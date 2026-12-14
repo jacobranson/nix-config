@@ -1,7 +1,7 @@
 {
   # Claude Code.
   #
-  # The binary comes from the Homebrew cask rather than nixpkgs, whose 26.05
+  # The binary comes from the Homebrew cask rather than nixpkgs, whose stable
   # release trails upstream; activation's `upgrade` keeps the cask current.
   # home-manager owns only the configuration worth version controlling.
   #
