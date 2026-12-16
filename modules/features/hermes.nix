@@ -250,6 +250,31 @@ in
             "`push origin main`, worktree add/remove, branch -d, and nix eval/build/flake-check/`run .#write-flake`."
             "Still ESCALATE force pushes, `nix flake update`, and deleting anything outside those paths."
           ];
+
+          # The webapp listener is how the Hermes Mobile app and any browser
+          # reach this gateway from outside: Pangolin (features/pangolin-site)
+          # proxies https://hermes.rooster.rocks to it, and the connector runs
+          # on this Mac, so the listener stays on loopback and nothing is
+          # exposed to the LAN. Setting public_url engages the sign-in gate;
+          # the self-hosted provider below is what satisfies it — Pocket ID at
+          # id.rooster.rocks, a public client using PKCE, so there is no secret
+          # to keep. The client admits only the Admin group, and the gateway
+          # refuses to serve the webapp if the gate ever loses its provider.
+          settings.webapp = {
+            enabled = true;
+            host = "127.0.0.1";
+            port = 9120;
+            public_url = "https://hermes.rooster.rocks";
+          };
+          settings.dashboard = {
+            # Pins the OAuth redirect_uri and the Host/Origin guards to the
+            # public name instead of trusting forwarded headers.
+            public_url = "https://hermes.rooster.rocks";
+            oauth.self_hosted = {
+              issuer = "https://id.rooster.rocks";
+              client_id = "ee1c9f46-9ad5-4d97-854e-517a9b2a28ed";
+            };
+          };
         };
       };
   };
