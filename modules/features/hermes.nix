@@ -273,6 +273,13 @@ in
             oauth.self_hosted = {
               issuer = "https://id.rooster.rocks";
               client_id = "ee1c9f46-9ad5-4d97-854e-517a9b2a28ed";
+              # Pocket ID ties a refresh token to the Pocket ID session itself
+              # unless the app asks for offline_access; the ID token lasts one
+              # hour, so without it every session dies hourly and lands back on
+              # the sign-in page (dashboard-auth.log: refresh_expired). With the
+              # scope the refresh token lives 30 days of inactivity and rotates
+              # at every refresh, which the gate does near each ID-token expiry.
+              scopes = "openid profile email offline_access";
             };
           };
         };
