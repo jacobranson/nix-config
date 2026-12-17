@@ -133,3 +133,11 @@ Hermes' backend. If you are Hermes, that ends your own turn. So finish steps
 1–8 first, tell Jacob the change is pushed and being applied and that this
 reply may be cut off, and only then run `just -g rebuild`. It runs in its own session,
 so it completes either way.
+
+The restart kills the rebuild process too: a background `just -g rebuild` can
+report exit -15 / `killed` (SIGTERM via `gateway_shutdown`) even though the
+activation finished successfully. Never treat that status as a failure and
+never re-run the rebuild on account of it. Verify instead: the tail of
+`~/Library/Logs/rebuild.log` should show the activation steps completing
+(last one `setupLaunchAgents`), and the service's own log should show it
+restarted with the new state (e.g. `~/.hermes/logs/gateway.log`).
