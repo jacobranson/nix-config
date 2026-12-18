@@ -134,6 +134,16 @@ Hermes' backend. If you are Hermes, that ends your own turn. So finish steps
 reply may be cut off, and only then run `just -g rebuild`. It runs in its own session,
 so it completes either way.
 
+The restart also cuts every live connection to the gateway for ~10–30
+seconds — including Jacob's, if he is on the app or hermes.rooster.rocks
+away from the machine. The path self-heals (the Pangolin connector only
+logs `connection refused` while the target is down and resumes after), so
+before running the rebuild tell him: connections drop for about half a
+minute, reopen the app afterwards. The dangerous case is a FAILED
+activation leaving the backend down: mac-studio has no SSH, so there is
+no remote way in — flag that risk, or let the nightly 03:00 rebuild apply
+non-urgent changes instead.
+
 The restart kills the rebuild process too: a background `just -g rebuild` can
 report exit -15 / `killed` (SIGTERM via `gateway_shutdown`) even though the
 activation finished successfully. Never treat that status as a failure and
